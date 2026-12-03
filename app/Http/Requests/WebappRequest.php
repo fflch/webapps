@@ -4,6 +4,8 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use App\Models\Webapp;
 
 class WebappRequest extends FormRequest
 {
@@ -23,9 +25,12 @@ class WebappRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => 'required',
+            'name' => [
+                'required',
+                Rule::unique(Webapp::class, 'name')->ignore($this->route('webapp'))
+            ],
             'justificativa' => 'required',
-            'image_id' => 'required',
+            'image_id' => 'required|integer|exists:images,id',
             'version' => 'required'
         ];
     }
@@ -33,8 +38,10 @@ class WebappRequest extends FormRequest
     public function messages(){
         return [
             'name.required' => 'O domínio é obrigatório.',
+            'name.unique' => 'Este nome já está em uso.',
             'justificativa.required' => 'A justificativa é obrigatória.',
             'image_id' => 'A imagem do app é obrigatória.',
+            'image_id.exists' => 'A imagem informada não existe',
             'version.required' => 'A versão da imagem é obrigatória.'
         ];
     }

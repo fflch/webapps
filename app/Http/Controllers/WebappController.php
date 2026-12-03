@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\WebappRequest;
-use App\Http\Requests\AppUpdateRequest;
 use App\Models\Webapp;
 use App\Models\AppVariable;
 use App\Models\DockerImage;
@@ -47,7 +46,7 @@ class WebappController extends Controller
         ]);
     }
 
-    public function update(AppUpdateRequest $request, Webapp $webapp)
+    public function update(WebappRequest $request, Webapp $webapp)
     {
         $validated = $this->addDominioAction->execute($request->validated());
 
