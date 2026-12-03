@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreImageVariableRequest;
-use App\Models\DockerImage;
 use App\Models\ImageVariable;
 use App\Services\VariableService;
 

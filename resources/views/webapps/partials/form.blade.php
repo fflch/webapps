@@ -20,13 +20,13 @@
     <div class="col">
         <label><b>Imagem</b></label>
         <select class="form-select" name="image_id" id="dockerImage">
-            <option @if (!$webapp->docker_image_id) selected @endif>
+            <option @if (!$webapp->docker_image_id) selected @endif value="">
                 Seleciona a imagem docker para a aplicação
             </option>
             @foreach ($docker_images as $image)
-                <option @if ($webapp->docker_image_id == $image->id) selected @endif value="{{ $image->id }}">
-                    {{ $image->name }}
-                </option>
+              <option value="{{ $image->id }}" @selected(old('image_id', $webapp->docker_image_id) == $image->id)>
+                {{ $image->name }}
+              </option>
             @endforeach
         </select>
     </div>

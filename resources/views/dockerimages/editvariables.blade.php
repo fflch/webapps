@@ -2,7 +2,7 @@
 @section('content')
     <div class="card">
         <div class="card-header">
-            <h1>Configurar variáveis</h1>
+          <h1>{{ $image->name }} - Configurar variáveis</h1>
         </div>
         <div class="card-body">
             <form class="d-flex align-items-end" method="post" action="{{ route('imageVariable.store') }}">

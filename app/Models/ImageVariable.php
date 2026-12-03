@@ -13,8 +13,16 @@ class ImageVariable extends Model
         return $this->belongsTo(DockerImage::class, 'image_id', 'id');
     }
 
-    public function appVariables() 
+    public function appVariables()
     {
         return $this->hasMany(AppVariable::class);
     }
+
+    public function apps()
+    {
+        return $this->belongsToMany(Webapp::class, 'app_variables', 'image_variable_id', 'app_id')
+            ->withPivot('value')
+            ->withTimestamps();
+    }
+
 }

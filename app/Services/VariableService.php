@@ -2,36 +2,29 @@
 
 namespace App\Services;
 
-use App\Models\AppVariable;
 use App\Models\ImageVariable;
 use Illuminate\Support\Facades\DB;
 use App\Models\Webapp;
 use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Builder;
 
 class VariableService
 {
-    public function handleVariableStore(array $request)
+    public function handleVariableStore(array $data)
     {
-        $imageVariable = DB::transaction(function () use ($request) {
+        return DB::transaction(function () use ($data) {
             $imageVariable = ImageVariable::create([
-                'name' => $request['name'],
-                'image_id' => $request['image_id']
+                'name' => $data['name'],
+                'image_id' => $data['image_id']
             ]);
 
-            $dockerimage = $imageVariable->image;
-            $webapps = $dockerimage->apps;
-
-            foreach ($webapps as $webapp) {
-                AppVariable::create([
-                    'app_id' => $webapp->id,
-                    'image_variable_id' => $imageVariable->id
-                ]);
-            }
+            $imageVariable->apps()->attach(
+                Webapp::where('image_id', $data['image_id'])->pluck('id')
+            );
 
             return $imageVariable;
         });
 
-        return $imageVariable;
     }
 
     public function refreshAppVariables(Webapp $webapp)
@@ -39,18 +32,9 @@ class VariableService
         return DB::transaction(function () use ($webapp) {
             $app = Webapp::whereKey($webapp->id)->lockForUpdate()->firstOrFail();
 
-            $missing = $this->getMissingVariables($app);
+            $ids = ImageVariable::where('image_id', $app->image_id)->pluck('id');
 
-            if ($missing->isEmpty()) {
-                return collect();
-            }
-
-            return $missing->map(
-                fn(ImageVariable $imageVariable) =>
-                $app->AppVariables()->create([
-                    'image_variable_id' => $imageVariable->id
-                ])
-            );
+            return $app->imageVariables()->syncWithoutDetaching($ids)['attached'];
         });
     }
 
@@ -64,9 +48,10 @@ class VariableService
         return $this->missingQuery($webapp)->get();
     }
 
-    private function missingQuery(Webapp $webapp)
+    private function missingQuery(Webapp $webapp): Builder
     {
         return ImageVariable::where('image_id', $webapp->image_id)
-            ->whereDoesntHave('appVariables', fn($q) => $q->where('app_id', $webapp->id));
+            ->whereDoesntHave('apps', fn (Builder $q) => $q->whereKey($webapp->id));
     }
+
 }

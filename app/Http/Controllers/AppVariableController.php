@@ -28,9 +28,8 @@ class AppVariableController extends Controller
 
     public function refresh(Webapp $webapp, VariableService $variableService)
     {
-        try {     
+        try {
             $variableService->refreshAppVariables($webapp);
-    
             return back()->with('alert-success', 'Variáveis atualizadas com sucesso.');
         } catch (\Throwable $e) {
             return back()->with('alert-danger', 'Houve um erro ao atualizar as variáveis. ' . $e->getMessage());

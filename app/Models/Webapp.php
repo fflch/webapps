@@ -39,4 +39,11 @@ class Webapp extends Model
     {
         return $this->hasOne(AppDatabase::class, 'app_id', 'id');
     }
+
+    public function imageVariables()
+    {
+        return $this->belongsToMany(ImageVariable::class, 'app_variables', 'app_id', 'image_variable_id')
+            ->withPivot('value')
+            ->withTimestamps();
+    }
 }
