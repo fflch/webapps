@@ -17,9 +17,9 @@ class GwdbController extends Controller
     {
         $response = (new GwmariadbService())->listarDatabase();
 
-        dd($response);
+        /* dd($response); */
     }
-    
+
     /**
      * Store a newly created resource in storage.
      */
@@ -84,7 +84,7 @@ class GwdbController extends Controller
         $response = Http::withHeaders([
             'X-Token' => env('GWMARIADB_TOKEN'),
         ])->get(env('GWMARIADB_URL'));
-        dd(json_encode($response->json()));
+        /* dd(json_encode($response->json())); */
 
         return json_encode($response->json());
     }

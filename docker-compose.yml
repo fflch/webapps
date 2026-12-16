@@ -155,6 +155,9 @@ services:
     ports:
       - "3909:3909"
 
+    networks:
+      - webapps-network
+
 networks:
   webapps-network:
 

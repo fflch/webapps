@@ -8,7 +8,7 @@
     <div class="card-body">
         <div class="row">
             <div class="w-25">
-                <form action="{{ route('gwdb.store') }}" method="post">
+                <form action="{{ route('gwdb.store', $webapp->id) }}" method="post">
                     @method('POST')
                     @csrf
                     <div class="col mb-2">

@@ -28,7 +28,8 @@ Route::get('dockerimages/{dockerimage}/variables', [DockerImageController::class
 
 Route::resource('imageVariable', ImageVariableController::class)->only(['store', 'destroy']);
 
-Route::resource('gwdb', GwdbController::class)->only(['edit', 'store', 'create', 'destroy']);
+Route::resource('gwdb', GwdbController::class)->only(['edit', 'create', 'destroy']);
+Route::post('gwdb/{webapp}', [GwdbController::class, 'store'])->name('gwdb.store');
 Route::get('gwdb/testconnection', [GwdbController::class, 'test_connection'])->name('gwdb.testconnection');
 
 Route::post('/bucket/{webapp}', [BucketController::class, 'store'])->name('bucket.store');

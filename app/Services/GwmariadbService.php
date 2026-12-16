@@ -58,7 +58,7 @@ class GwmariadbService
     public function criarDatabase()
     {
         $payload = GetGwmariadbPayload::execute('criar_database', $this->siteName);
-        dd($payload);
+        /* dd($payload); */
         return SendGwmariadbRequest::execute($payload);
     }
 
@@ -77,7 +77,7 @@ class GwmariadbService
     public function criarDatabaseUsuario()
     {
         $payload = GetGwmariadbPayload::execute('criar_database_usuario', $this->siteName);
-        dd($payload);
+        /* dd($payload); */
         return SendGwmariadbRequest::execute($payload);
     }
 
@@ -104,9 +104,9 @@ class GwmariadbService
     protected function userExists()
     {
         $payload = GetGwmariadbPayload::execute('usuario_existe', $this->siteName);
-        dump($payload);
+        /* dump($payload); */
         $response = SendGwmariadbRequest::execute($payload);
-        dd($response);
+        /* dd($response); */
 
         /* return $response['existe']; */
 
