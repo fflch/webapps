@@ -3,93 +3,52 @@
 namespace App\Http\Controllers;
 
 use App\Actions\GenerateComposeYml;
+use App\Exceptions\PortainerException;
+use App\Models\Webapp;
 use App\Services\PortainerService;
-use App\Services\WebappService;
+use Illuminate\Support\Facades\Gate;
 
 class PortainerController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    /** Publica o app: cria a stack no Portainer. */
+    public function store(Webapp $webapp)
     {
-        $webapp = (new WebappService())->getWebappById(1);
-        $dockerImage = $webapp->dockerImage;
+        Gate::authorize('admin');
 
-        $composeYml = GenerateComposeYml::execute($dockerImage, $webapp);
-        dd($composeYml);
-    }
+        if ($webapp->stack) {
+            return back()->with('alert-warning', 'Este app já foi publicado.');
+        }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
+        try {
+            $composeYml = GenerateComposeYml::execute($webapp->dockerImage, $webapp);
+            $webapp->stack = (new PortainerService())->createStack($webapp->name, $composeYml);
+        } catch (PortainerException $e) {
+            return back()->with('alert-danger', "Erro ao publicar a aplicação: {$e->getMessage()}");
+        }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(string $webappId)
-    {
-        $webapp = (new WebappService())->getWebappById($webappId);
-        $dockerImage = $webapp->dockerImage;
-        $composeYml = GenerateComposeYml::execute($dockerImage, $webapp);
-        dd($composeYml);
-        $response = (new PortainerService())->createStack($webapp->name, $composeYml);
-
-        $webapp->status = "Publicado";
-        $webapp->stack = $response['Id'];
         $webapp->save();
 
-        return redirect("/webapps/{$webapp->id}");
-
-        //dd($response->status(), $response->json() ?: $response->body());
+        return redirect()->route('webapps.show', $webapp)
+            ->with('alert-success', 'Aplicação publicada.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    /** Atualiza a stack do app com o compose atual (imagem, versão e variáveis). */
+    public function update(Webapp $webapp)
     {
-        //
-    }
+        Gate::authorize('admin');
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
+        if (! $webapp->stack) {
+            return back()->with('alert-warning', 'Este app ainda não foi publicado.');
+        }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(string $webappId)
-    {
-        $webapp = (new WebappService())->getWebappById($webappId);
-        $dockerImage = $webapp->dockerImage;
-        $stackId = $webapp->stack;
+        try {
+            $composeYml = GenerateComposeYml::execute($webapp->dockerImage, $webapp);
+            (new PortainerService())->updateStack($webapp->stack, $composeYml);
+        } catch (PortainerException $e) {
+            return back()->with('alert-danger', "Erro ao atualizar a aplicação: {$e->getMessage()}");
+        }
 
-        $composeYml = GenerateComposeYml::execute($dockerImage, $webapp);
-
-        $response = (new PortainerService())->updateStack($webapp->name, $composeYml, $stackId);
-
-        return redirect("/webapps/{$webapp->id}");
-
-        dd(
-            $response->status(),
-            $response->json() ?: $response->body()
-        );
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        return redirect()->route('webapps.show', $webapp)
+            ->with('alert-success', 'Aplicação atualizada.');
     }
 }

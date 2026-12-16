@@ -4,12 +4,12 @@ $dockerMenu = [
     [
         'text' => 'Imagens',
         'url' => '/dockerimages',
-        'can' => 'user'
+        'can' => 'admin'
     ],
     [
         'text' => 'Cadastrar nova imagem',
         'url' => '/dockerimages/create',
-        'can' => 'user'
+        'can' => 'admin'
     ]
 ];
 
@@ -17,32 +17,28 @@ $appsMenu = [
     [
         'text' => 'Meus Apps',
         'url' => config('app.url') . '/webapps',
-        'can' => 'user'
+        'can' => 'admin'
     ],
     [
         'text' => 'Cadastrar App',
         'url' => config('app.url') . '/webapps/create',
-        'can' => 'user'
+        'can' => 'admin'
     ]
 ];
 
 $menu = [
-    [
-        'text' => '<i class="fas fa-home"></i> Home',
-        'url' => 'home',
-    ],
     [
         # este item de menu será substituido no momento da renderização
         'key' => 'menu_dinamico',
     ],
     [
         'text' => 'Apps',
-        'can' => 'user',
+        'can' => 'admin',
         'submenu' => $appsMenu
     ],
     [
         'text' => 'Docker',
-        'can' => 'user',
+        'can' => 'admin',
         'submenu' => $dockerMenu
     ]
 
@@ -55,13 +51,6 @@ $right_menu = [
     ],
     [
         'key' => 'laravel-tools',
-    ],
-    [
-        'text' => '<i class="fas fa-cog"></i>',
-        'title' => 'Configurações',
-        'target' => '_blank',
-        'url' => config('app.url') . '/item1',
-        'align' => 'right',
     ],
 ];
 

@@ -7,7 +7,7 @@ use App\Http\Controllers\PortainerController;
 use App\Http\Controllers\BucketController;
 use App\Http\Controllers\ImageVariableController;
 use App\Http\Controllers\AppVariableController;
-use App\Http\Controllers\GwdbController;
+use App\Http\Controllers\AppDatabaseController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [IndexController::class, 'index']);
@@ -16,7 +16,6 @@ Route::resource('webapps', WebappController::class)->except('destroy');
 # Rotas adicionais para o webapp
 Route::prefix('webapps')->group(function() {
     Route::get('/{webapp}/databases', [WebappController::class, 'databases'])->name('webapps.databases');
-    Route::get('/{webapp}/buckets', [WebappController::class, 'buckets']);
 });
 
 Route::resource('appVariable', AppVariableController::class)->only(['update']);
@@ -28,14 +27,13 @@ Route::get('dockerimages/{dockerimage}/variables', [DockerImageController::class
 
 Route::resource('imageVariable', ImageVariableController::class)->only(['store', 'destroy']);
 
-Route::resource('gwdb', GwdbController::class)->only(['edit', 'create', 'destroy']);
-Route::post('gwdb/{webapp}', [GwdbController::class, 'store'])->name('gwdb.store');
-Route::get('gwdb/testconnection', [GwdbController::class, 'test_connection'])->name('gwdb.testconnection');
+Route::post('webapps/{webapp}/databases', [AppDatabaseController::class, 'store'])->name('appdatabases.store');
+Route::get('appdatabases/{appdatabase}', [AppDatabaseController::class, 'show'])->name('appdatabases.show');
+Route::put('appdatabases/{appdatabase}/password', [AppDatabaseController::class, 'updatePassword'])->name('appdatabases.password');
 
 Route::post('/bucket/{webapp}', [BucketController::class, 'store'])->name('bucket.store');
 
 Route::prefix('portainer')->group(function() {
-    Route::get('/', [PortainerController::class, 'index']);
-    Route::get('/{webapp}/store', [PortainerController::class, 'store']);
-    Route::get('/{webapp}/update', [PortainerController::class, 'update']);
+    Route::post('/{webapp}', [PortainerController::class, 'store'])->name('portainer.store');
+    Route::put('/{webapp}', [PortainerController::class, 'update'])->name('portainer.update');
 });

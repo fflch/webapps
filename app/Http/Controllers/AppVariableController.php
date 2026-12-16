@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\Gate;
 use App\Models\AppVariable;
 use App\Models\Webapp;
 use App\Http\Requests\UpdateAppVariableRequest;
@@ -11,6 +12,8 @@ class AppVariableController extends Controller
 {
     public function show(Webapp $webapp, VariableService $variableService)
     {
+        Gate::authorize('admin');
+
         $webapp->load('appVariables.imageVariable');
 
         return view('webapps.editvariables', [
@@ -21,6 +24,8 @@ class AppVariableController extends Controller
 
     public function update(AppVariable $appVariable, UpdateAppVariableRequest $request)
     {
+        Gate::authorize('admin');
+
         $appVariable->update($request->validated());
 
         return back()->with('alert-success', 'Variável salva com sucesso.');
@@ -28,6 +33,8 @@ class AppVariableController extends Controller
 
     public function refresh(Webapp $webapp, VariableService $variableService)
     {
+        Gate::authorize('admin');
+
         try {
             $variableService->refreshAppVariables($webapp);
             return back()->with('alert-success', 'Variáveis atualizadas com sucesso.');

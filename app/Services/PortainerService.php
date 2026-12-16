@@ -3,15 +3,15 @@
 namespace App\Services;
 
 use App\Actions\AuthenticatePortainer;
+use App\Exceptions\PortainerException;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
 
 class PortainerService
 {
-    /**
-     * Create a new class instance.
-     */
     protected string $jwt;
-    protected string $endpointId;
+    protected int $endpointId;
     protected string $portainerUrl;
 
     public function __construct()
@@ -20,39 +20,46 @@ class PortainerService
 
         $this->jwt = $auth['jwt'];
         $this->endpointId = $auth['endpointId'];
-        $this->portainerUrl = env('PORTAINER_URL');
+        $this->portainerUrl = config('webapps.portainer.url');
     }
 
-    public function createStack(string $webappName, string $yaml)
+    /** Cria a stack e retorna o id dela no Portainer. */
+    public function createStack(string $webappName, string $yaml): int
     {
-        $response = Http::withToken($this->jwt)
-            ->post(
-                "{$this->portainerUrl}/api/stacks/create/standalone/string?endpointId={$this->endpointId}",
-                [
-                    'Name' => $webappName,
-                    'StackFileContent' => $yaml,
-                ]
-            );
+        $response = $this->send('post', "/api/stacks/create/standalone/string?endpointId={$this->endpointId}", [
+            'Name' => $webappName,
+            'StackFileContent' => $yaml,
+        ]);
 
-        return $response->json();
+        $id = $response->json('Id');
+        if (! $id) {
+            throw new PortainerException('O Portainer não retornou o id da stack criada.');
+        }
+
+        return $id;
     }
 
-    public function updateStack(string $webappName, string $yaml, string $stack)
+    public function updateStack(string $stackId, string $yaml): void
     {
-        $response = Http::withToken($this->jwt)
-            ->put(
-                "{$this->portainerUrl}/api/stacks/{$stack}?endpointId={$this->endpointId}",
-                [
-                    'Name' => $webappName,
-                    'StackFileContent' => $yaml,
-                ]
-            );
-
-        return $response->json();
+        $this->send('put', "/api/stacks/{$stackId}?endpointId={$this->endpointId}", [
+            'StackFileContent' => $yaml,
+            'PullImage' => true,
+        ]);
     }
 
-    public function deleteStack()
+    protected function send(string $method, string $path, array $payload): Response
     {
-        
+        try {
+            $response = Http::withToken($this->jwt)->{$method}($this->portainerUrl . $path, $payload);
+        } catch (ConnectionException $e) {
+            throw new PortainerException("Não foi possível conectar ao Portainer: {$e->getMessage()}", previous: $e);
+        }
+
+        if ($response->failed()) {
+            $detalhe = $response->json('details') ?? $response->json('message') ?? $response->body();
+            throw new PortainerException("Erro do Portainer (HTTP {$response->status()}): {$detalhe}");
+        }
+
+        return $response;
     }
 }

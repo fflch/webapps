@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\Gate;
 use App\Http\Requests\WebappRequest;
 use App\Models\Webapp;
 use App\Models\AppVariable;
 use App\Models\DockerImage;
+use App\Support\DatabaseDrivers;
 use App\Actions\AddDominioAction;
+use App\Actions\SuggestDatabaseName;
 use Illuminate\Support\Facades\DB;
 use App\Actions\StoreAppVariablesAction;
 
@@ -18,6 +21,8 @@ class WebappController extends Controller
 
     public function index()
     {
+        Gate::authorize('admin');
+
         return view('webapps.index', [
             'webapps' => Webapp::all()
         ]);
@@ -25,6 +30,8 @@ class WebappController extends Controller
 
     public function show(Webapp $webapp)
     {
+        Gate::authorize('admin');
+
         return view('webapps.show', [
             'webapp' => $webapp
         ]);
@@ -32,6 +39,8 @@ class WebappController extends Controller
 
     public function create(Webapp $webapp)
     {
+        Gate::authorize('admin');
+
         return view('webapps.create', [
             'webapp' => $webapp,
             'docker_images' =>DockerImage::all()
@@ -40,6 +49,8 @@ class WebappController extends Controller
 
     public function edit(Webapp $webapp)
     {
+        Gate::authorize('admin');
+
         return view('webapps.edit', [
             'webapp' => $webapp,
             'docker_images' =>DockerImage::all()
@@ -48,6 +59,8 @@ class WebappController extends Controller
 
     public function update(WebappRequest $request, Webapp $webapp)
     {
+        Gate::authorize('admin');
+
         $validated = $this->addDominioAction->execute($request->validated());
 
         DB::transaction(function () use ($webapp, $validated) {
@@ -68,6 +81,8 @@ class WebappController extends Controller
 
     public function store(WebappRequest $request)
     {
+        Gate::authorize('admin');
+
         $validated = $this->addDominioAction->execute($request->validated());
 
         $webapp = DB::transaction(function () use ($validated) {
@@ -84,8 +99,14 @@ class WebappController extends Controller
 
     public function databases(Webapp $webapp)
     {
+        Gate::authorize('admin');
+
+        $webapp->load('appDatabases');
+
         return view('webapps.databases', [
-            'webapp' => $webapp
+            'webapp' => $webapp,
+            'drivers' => DatabaseDrivers::available(),
+            'suggestedName' => SuggestDatabaseName::execute($webapp),
         ]);
     }
 

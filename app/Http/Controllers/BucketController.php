@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\Gate;
 use App\Models\Bucket;
 use App\Models\Webapp;
 use App\Services\BucketService;
@@ -12,6 +13,8 @@ class BucketController extends Controller
 
     public function store(Webapp $webapp, BucketService $bucketService)
     {
+        Gate::authorize('admin');
+
         try {
             $bucketInfo = $bucketService->provisionBucket($webapp->name, true);
         } catch (Throwable $e) {

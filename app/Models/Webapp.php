@@ -35,9 +35,9 @@ class Webapp extends Model
         return $this->hasOne(Bucket::class, 'app_id', 'id');
     }
 
-    public function AppDatabase()
+    public function appDatabases()
     {
-        return $this->hasOne(AppDatabase::class, 'app_id', 'id');
+        return $this->hasMany(AppDatabase::class, 'app_id', 'id');
     }
 
     public function imageVariables()

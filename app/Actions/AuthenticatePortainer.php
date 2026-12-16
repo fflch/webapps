@@ -2,34 +2,47 @@
 
 namespace App\Actions;
 
+use App\Exceptions\PortainerException;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 
 class AuthenticatePortainer
 {
-    public static function execute()
+    /**
+     * @return array{jwt: string, endpointId: int}
+     */
+    public static function execute(): array
     {
-        $portainerUrl = env('PORTAINER_URL');
-        $username = env('PORTAINER_USERNAME');
-        $password = env('PORTAINER_PASSWORD');
+        $config = config('webapps.portainer');
 
-        $auth = Http::post(
-            "{$portainerUrl}/api/auth",
-            [
-                'username' => $username,
-                'password' => $password,
-            ]
-        );
+        if (empty($config['url'])) {
+            throw new PortainerException('PORTAINER_URL não configurada.');
+        }
 
-        $jwt = $auth->json('jwt');
+        try {
+            $auth = Http::post("{$config['url']}/api/auth", [
+                'username' => $config['username'],
+                'password' => $config['password'],
+            ]);
 
-        $endpoints = Http::withToken($jwt)
-            ->get("{$portainerUrl}/api/endpoints")
-            ->json();
-        $endpointId = $endpoints[0]['Id'];
+            $jwt = $auth->json('jwt');
+            if ($auth->failed() || ! $jwt) {
+                throw new PortainerException("Falha na autenticação no Portainer (HTTP {$auth->status()}).");
+            }
+
+            $endpoints = Http::withToken($jwt)->get("{$config['url']}/api/endpoints");
+        } catch (ConnectionException $e) {
+            throw new PortainerException("Não foi possível conectar ao Portainer: {$e->getMessage()}", previous: $e);
+        }
+
+        $endpointId = $endpoints->json('0.Id');
+        if ($endpoints->failed() || ! $endpointId) {
+            throw new PortainerException('Nenhum environment (endpoint) encontrado no Portainer.');
+        }
 
         return [
             'jwt' => $jwt,
-            'endpointId' => $endpointId
+            'endpointId' => $endpointId,
         ];
     }
 }

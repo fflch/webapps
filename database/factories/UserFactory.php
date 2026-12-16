@@ -25,6 +25,8 @@ class UserFactory extends Factory
     {
         return [
             'name' => fake()->name(),
+            // número USP, obrigatório pela migration do senhaunica-socialite
+            'codpes' => fake()->unique()->numberBetween(1000000, 99999999),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),

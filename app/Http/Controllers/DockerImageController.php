@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Support\Facades\Gate;
 use App\Http\Requests\DockerImageRequest;
 use App\Http\Requests\DockerImageUpdateRequest;
 use App\Models\DockerImage;
@@ -11,6 +12,8 @@ class DockerImageController extends Controller
 
     public function index()
     {
+        Gate::authorize('admin');
+
         return view('dockerimages.index', [
             'docker_images' => DockerImage::all()
         ]);
@@ -18,6 +21,8 @@ class DockerImageController extends Controller
 
     public function show(DockerImage $dockerimage)
     {
+        Gate::authorize('admin');
+
         return view('dockerimages.show', [
             'docker_image' => $dockerimage
         ]);
@@ -25,17 +30,23 @@ class DockerImageController extends Controller
 
     public function create()
     {
+        Gate::authorize('admin');
+
         return view('dockerimages.create');
     }
 
     public function store(DockerImageRequest $request)
     {
+        Gate::authorize('admin');
+
         DockerImage::create($request->validated());
         return redirect()->route('dockerimages.index');
     }
 
     public function edit(DockerImage $dockerimage)
     {
+        Gate::authorize('admin');
+
         return view('dockerimages.edit', [
             'docker_image' => $dockerimage
         ]);
@@ -43,6 +54,8 @@ class DockerImageController extends Controller
 
     public function update(DockerImageUpdateRequest $request, DockerImage $dockerimage)
     {
+        Gate::authorize('admin');
+
         $dockerimage->update($request->validated());
         return redirect()->route('dockerimages.show', $dockerimage)
             ->with('alert-success', 'Imagem atualizada.');
@@ -50,6 +63,8 @@ class DockerImageController extends Controller
 
     public function destroy(DockerImage $dockerimage)
     {
+        Gate::authorize('admin');
+
         try {
             $dockerimage->delete();
             return redirect()->route('dockerimages.index')
@@ -64,6 +79,8 @@ class DockerImageController extends Controller
 
     public function variables(DockerImage $dockerimage)
     {
+        Gate::authorize('admin');
+
         return view(
             'dockerimages.editvariables',
             [

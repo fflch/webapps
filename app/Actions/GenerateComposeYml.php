@@ -14,7 +14,7 @@ class GenerateComposeYml
         $environment = [];
         $padrao = '^\{\{.*\}\}$^';
         foreach ($env_variables as $env_variable):
-            if(preg_match($padrao, $env_variable->value)) {
+            if(preg_match($padrao, (string) $env_variable->value)) {
                 $environment[$env_variable->imageVariable->name] = GetDbVariableValue::execute($env_variable);
             } else {
                 $environment[$env_variable->imageVariable->name] = $env_variable->value;
@@ -24,7 +24,7 @@ class GenerateComposeYml
          $composeArray = [
             'services' => [
                 'app' => [
-                    'image' => "{$dockerImage->path}:{$dockerImage->tag}",
+                    'image' => "{$dockerImage->path}:{$webapp->version}",
                     'restart' => 'unless-stopped',
                     'ports' => ['8888:80'],
                     'environment' => $environment,

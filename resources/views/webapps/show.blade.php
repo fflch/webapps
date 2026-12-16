@@ -62,10 +62,19 @@
                     <a class="btn btn-primary mb-3" href="{{ route('appVariable.show', $webapp->id) }}">Configurar
                         variáveis de
                         ambiente</a>
-                    @if ($webapp->status == 'Solicitado')
-                        <a href="/portainer/{{ $webapp->id }}/store" class="btn btn-primary">Publicar aplicação</a>
+                    @if ($webapp->stack)
+                        <form method="post" action="{{ route('portainer.update', $webapp) }}" class="d-flex flex-column"
+                            onsubmit="return confirm('Atualizar a aplicação no Portainer com a imagem, versão e variáveis atuais?')">
+                            @csrf
+                            @method('PUT')
+                            <button type="submit" class="btn btn-primary">Atualizar aplicação</button>
+                        </form>
                     @else
-                        <a href="/portainer/{{ $webapp->id }}/update" class="btn btn-primary">Atualizar aplicação</a>
+                        <form method="post" action="{{ route('portainer.store', $webapp) }}" class="d-flex flex-column"
+                            onsubmit="return confirm('Publicar a aplicação no Portainer?')">
+                            @csrf
+                            <button type="submit" class="btn btn-primary">Publicar aplicação</button>
+                        </form>
                     @endif
                 </div>
             </div>

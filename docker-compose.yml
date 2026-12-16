@@ -111,15 +111,22 @@ services:
     container_name: webapps_gwdb
     depends_on:
       - mariadb
+      - postgres
     networks:
       - webapps-network
     environment:
       TOKEN: 123
-      DB_HOST: mariadb
-      DB_NAME: admin
-      DB_USER: admin
-      DB_PASS: admin
-      DB_PORT: 3306
+
+      DB_MYSQL_HOST: mariadb
+      DB_MYSQL_PORT: 3306
+      DB_MYSQL_USER: root
+      DB_MYSQL_PASS: webapps
+
+      DB_PGSQL_HOST: postgres
+      DB_PGSQL_PORT: 5432
+      DB_PGSQL_USER: admin
+      DB_PGSQL_PASS: admin
+      DB_PGSQL_ADMIN_NAME: postgres
 
   garage:
     image: dxflrs/garage:v2.3.0
