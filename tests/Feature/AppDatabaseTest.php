@@ -25,7 +25,7 @@ class AppDatabaseTest extends TestCase
     {
         parent::setUp();
 
-        $this->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class);
+        $this->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class);
 
         config([
             'webapps.gwdb' => ['url' => 'http://gwdb', 'token' => 'segredo', 'timeout' => 5],

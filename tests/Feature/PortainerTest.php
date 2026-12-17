@@ -25,7 +25,7 @@ class PortainerTest extends TestCase
     {
         parent::setUp();
 
-        $this->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class);
+        $this->withoutMiddleware(\Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class);
         config(['webapps.portainer' => ['url' => 'http://portainer', 'username' => 'u', 'password' => 'p']]);
 
         $admin = User::factory()->create();
