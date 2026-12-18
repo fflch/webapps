@@ -47,6 +47,9 @@ jobs:
       - name: Generate APP_KEY
         run: docker compose exec -T ${{ env.SERVICE_NAME }} php artisan key:generate
 
+      - name: Create .env.dusk.local
+        run: sed 's#^APP_URL=.*#APP_URL=http://webapps#' .env > .env.dusk.local
+
       - name: Run migrations
         run: docker compose exec -T ${{ env.SERVICE_NAME }} php artisan migrate --force
 
