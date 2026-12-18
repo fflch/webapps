@@ -15,7 +15,7 @@ class DockerImageController extends Controller
         Gate::authorize('admin');
 
         return view('dockerimages.index', [
-            'docker_images' => DockerImage::withCount('imageVariables', 'apps')->orderBy('name')->get(),
+            'docker_images' => DockerImage::withCount(['imageVariables', 'apps'])->orderBy('name')->get(),
         ]);
     }
 
@@ -23,7 +23,7 @@ class DockerImageController extends Controller
     {
         Gate::authorize('admin');
 
-        $dockerimage->load('imageVariables', 'apps');
+        $dockerimage->load(['imageVariables', 'apps']);
 
         return view('dockerimages.show', [
             'docker_image' => $dockerimage
