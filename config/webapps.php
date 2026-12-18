@@ -34,11 +34,6 @@ return [
             'host' => env('GWDB_PGSQL_HOST'),
             'port' => (int) env('GWDB_PGSQL_PORT', 5432),
         ],
-        'oracle' => [
-            'label' => 'Oracle',
-            'host' => env('GWDB_ORACLE_HOST'),
-            'port' => (int) env('GWDB_ORACLE_PORT', 1521),
-        ],
     ],
 
     'portainer' => [
