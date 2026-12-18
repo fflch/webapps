@@ -1,5 +1,10 @@
 @extends('laravel-usp-theme::master')
 
+@section('styles')
+    @parent
+    <link rel="stylesheet" href="{{ asset('css/webapps.css') }}?v={{ filemtime(public_path('css/webapps.css')) }}">
+@endsection
+
 @section('flash')
     @if ($errors->any())
     <div class="alert alert-danger">

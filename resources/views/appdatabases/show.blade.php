@@ -1,40 +1,56 @@
 @extends('main')
 @section('content')
     @php($marcador = '{' . '{dbpassword:' . $database->name . '}' . '}')
-    <div class="card p-4">
-        <div>
-            <h5>Banco <b>{{ $database->name }}</b> da aplicação
-                <a href="{{ route('webapps.databases', $database->App) }}">{{ $database->App->name }}</a></h5>
-            <p>Use estes dados nas variáveis de ambiente da aplicação, ou os marcadores
-                <code>@{{dbhost}}</code>, <code>@{{dbport}}</code>, <code>@{{dbname}}</code>,
-                <code>@{{dbuser}}</code> e <code>@{{dbpassword}}</code>
-                (para escolher este banco entre vários: <code>{{ $marcador }}</code>).</p>
-        </div>
-        <div class="col-md-6 px-0 mb-2">
-            @foreach ([
-                'Tipo' => $database->driverLabel(),
-                'Host' => $database->host(),
-                'Porta' => $database->port(),
-                'Banco' => $database->name,
-                'Usuário' => $database->username,
-            ] as $label => $valor)
-                <div class="input-group mb-2">
-                    <span class="input-group-text" style="min-width: 7rem">{{ $label }}</span>
-                    <input readonly type="text" class="form-control" value="{{ $valor }}">
+
+    <x-page-header icon="fas fa-key" :title="$database->name" :subtitle="'Banco ' . $database->driverLabel() . ' do app ' . $database->App->name">
+        <a href="{{ route('webapps.databases', $database->App) }}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Bancos do app</a>
+    </x-page-header>
+
+    <div class="row">
+        <div class="col-lg-7 mb-4">
+            <x-section-card icon="fas fa-plug" color="primary" heading="Dados de acesso">
+                @foreach ([
+                    'Host' => $database->host(),
+                    'Porta' => $database->port(),
+                    'Banco' => $database->name,
+                    'Usuário' => $database->username,
+                ] as $label => $valor)
+                    @php($campo = 'db-' . Str::slug($label))
+                    <div class="form-group">
+                        <div class="detail-label">{{ $label }}</div>
+                        <div class="input-group">
+                            <input readonly type="text" class="form-control secret" id="{{ $campo }}" value="{{ $valor }}">
+                            <div class="input-group-append">@include('partials.copy-button', ['target' => $campo])</div>
+                        </div>
+                    </div>
+                @endforeach
+                <div class="form-group">
+                    <div class="detail-label">Senha</div>
+                    @include('partials.secret-input', ['id' => 'db-password', 'value' => $database->password])
                 </div>
-            @endforeach
-            <div class="input-group mb-2">
-                <span class="input-group-text" style="min-width: 7rem">Senha</span>
-                <input readonly type="password" id="db-password" class="form-control" value="{{ $database->password }}">
-                <button type="button" class="btn btn-outline-secondary"
-                    onclick="const i = document.getElementById('db-password'); const v = i.type === 'password'; i.type = v ? 'text' : 'password'; this.textContent = v ? 'Ocultar' : 'Ver senha';">Ver senha</button>
-            </div>
+                <form method="post" action="{{ route('appdatabases.password', $database) }}"
+                    onsubmit="return confirm('Gerar uma nova senha? A aplicação precisará ser atualizada para usá-la.')">
+                    @csrf
+                    @method('PUT')
+                    <button type="submit" class="btn btn-outline-warning"><i class="fas fa-redo mr-1"></i> Gerar nova senha</button>
+                </form>
+            </x-section-card>
         </div>
-        <form method="post" action="{{ route('appdatabases.password', $database) }}"
-            onsubmit="return confirm('Gerar uma nova senha? A aplicação precisará ser atualizada para usá-la.')">
-            @csrf
-            @method('PUT')
-            <button type="submit" class="btn btn-warning">Gerar nova senha</button>
-        </form>
+
+        <div class="col-lg-5 mb-4">
+            <x-section-card icon="fas fa-sliders-h" color="info" heading="Uso nas variáveis">
+                <p class="small text-muted">
+                    Em vez de copiar os valores, use os marcadores nas variáveis de ambiente do app.
+                    Eles são preenchidos na hora de publicar:
+                </p>
+                <ul class="list-unstyled small">
+                    @foreach (['dbhost', 'dbport', 'dbname', 'dbuser', 'dbpassword'] as $m)
+                        <li class="border-bottom py-1"><code>{{ '{' . '{' . $m . '}' . '}' }}</code></li>
+                    @endforeach
+                </ul>
+                <p class="small text-muted mb-3">Para escolher este banco entre vários: <code>{{ $marcador }}</code></p>
+                <a class="btn btn-outline-info btn-block mt-auto" href="{{ route('appVariable.show', $database->App) }}">Configurar variáveis</a>
+            </x-section-card>
+        </div>
     </div>
 @endsection

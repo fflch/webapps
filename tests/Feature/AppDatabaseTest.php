@@ -177,7 +177,7 @@ class AppDatabaseTest extends TestCase
         $db = $this->database('meusite', 'pgsql', 'senha123');
 
         $this->get(route('appdatabases.show', $db))
-            ->assertSee('value="PostgreSQL"', false)
+            ->assertSee('Banco PostgreSQL do app')
             ->assertSee('value="pg.usp.br"', false)
             ->assertSee('value="5433"', false)
             ->assertSee('value="senha123"', false);

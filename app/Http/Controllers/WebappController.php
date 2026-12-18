@@ -24,13 +24,15 @@ class WebappController extends Controller
         Gate::authorize('admin');
 
         return view('webapps.index', [
-            'webapps' => Webapp::all()
+            'webapps' => Webapp::with('dockerImage', 'Bucket')->withCount('appDatabases')->orderBy('name')->get(),
         ]);
     }
 
     public function show(Webapp $webapp)
     {
         Gate::authorize('admin');
+
+        $webapp->load('dockerImage', 'user', 'Bucket', 'appDatabases', 'appVariables');
 
         return view('webapps.show', [
             'webapp' => $webapp

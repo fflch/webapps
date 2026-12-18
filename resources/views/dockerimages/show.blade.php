@@ -1,68 +1,40 @@
 @extends('main')
 @section('content')
-    <div class="card p-3">
-        <div>
-            <h2>{{ $docker_image->name }}</h2>
-        </div>
-        <div class="w-100 d-flex justify-content-around">
-            <div class="card p-3 w-50 mr-3">
-                <form action="/dockerimages/{{ $docker_image->id }}" method="post">
-                    @method('delete')
-                    @csrf
-                    <p class="mb-1"><b>Nome da imagem:</b> {{ $docker_image->name }}</p>
-                    <p class="mb-1"><b>Imagem docker:</b> {{ $docker_image->path }}</p>
+    <x-page-header icon="fab fa-docker" :title="$docker_image->name">
+        <x-slot:subtitleSlot>
+            <code>{{ $docker_image->path }}</code>
+        </x-slot:subtitleSlot>
 
-                    <a class="btn btn-primary" href="/dockerimages/{{ $docker_image->id }}/edit">editar</a>
-                    <button type="submit" class="btn btn-danger">deletar</button>
-                </form>
-            </div>
-            <div class="card p-3 w-50">
-                <div>
-                    <h4 class="mb-4">Variáveis de ambiente da imagem:</h4>
-                    <div class="d-flex">
-                        <div class="w-50">
-                            <table class="table table-striped">
-                                <thead class="table-dark">
-                                    <tr>
-                                        <th>Nome</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @if ($docker_image->imageVariables)
-                                        @foreach ($docker_image->imageVariables as $variable)
-                                            <tr>
-                                                <td>
-                                                    <form class="d-flex justify-content-between"
-                                                        action="{{ route('imageVariable.destroy', $variable->id) }}"
-                                                        method="post">
-                                                        @csrf
-                                                        @method('delete')
-                                                        <p>{{ $variable->name }}</p>
-                                                        <button class="btn btn-danger" type="submit">remover</button>
-                                                    </form>
-                                                </td>
-                                            </tr>
-                                        @endforeach
-                                    @endif
-                                </tbody>
-                            </table>
-                        </div>
-                        <form class="ml-4 w-50" action="{{ route('imageVariable.store') }}" method="post">
-                            @csrf
-                            @method('post')
-                            <input type="hidden" name="image_id" value="{{ $docker_image->id }}">
-                            <p>Adicionar variável de ambiente</p>
-                            <div class="input-group mb-3">
-                                <input value="{{ old('nome') }}" type="text" name="name" class="form-control"
-                                    placeholder="nome" aria-label="nome" aria-describedby="basic-addon1">
-                            </div>
-                            <div class="d-flex justify-content-end" role="group" aria-label="Basic example">
-                                <button class="w-50 btn btn-success" type="submit">adicionar</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
+        <a class="btn btn-outline-secondary mr-2" href="{{ route('dockerimages.edit', $docker_image) }}"><i class="fas fa-pen mr-1"></i> Editar</a>
+        <form method="post" action="{{ route('dockerimages.destroy', $docker_image) }}"
+            onsubmit="return confirm('Excluir a imagem {{ $docker_image->name }}?')">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="btn btn-outline-danger" @disabled($docker_image->apps->isNotEmpty())
+                title="{{ $docker_image->apps->isNotEmpty() ? 'Imagem usada por apps' : 'Excluir imagem' }}">
+                <i class="fas fa-trash-alt mr-1"></i> Excluir
+            </button>
+        </form>
+    </x-page-header>
+
+    <div class="row">
+        <div class="col-lg-7 mb-4">
+            @include('dockerimages.partials.variables', ['image' => $docker_image, 'variables' => $docker_image->imageVariables])
+        </div>
+        <div class="col-lg-5 mb-4">
+            <x-section-card icon="fas fa-cubes" color="secondary" heading="Apps que usam esta imagem">
+                <x-slot:badge>
+                    <span class="badge badge-pill badge-secondary">{{ $docker_image->apps->count() }}</span>
+                </x-slot:badge>
+                @forelse ($docker_image->apps as $app)
+                    <a href="{{ route('webapps.show', $app) }}" class="d-flex justify-content-between align-items-center py-2 border-bottom text-body">
+                        <span>{{ $app->name }}</span>
+                        <span class="badge badge-light border">{{ $app->version }}</span>
+                    </a>
+                @empty
+                    <div class="empty-state"><i class="fas fa-cubes"></i>Nenhum app usa esta imagem.</div>
+                @endforelse
+            </x-section-card>
         </div>
     </div>
 @endsection

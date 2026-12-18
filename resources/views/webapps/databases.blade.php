@@ -1,16 +1,10 @@
 @extends('main')
 @section("content")
-<div class="card">
-    <div class="card-header d-flex justify-content-between align-items-center">
-        <div>
-            <h3 class="mb-0">{{ $webapp->dominio }}</h3>
-            <span class="text-muted">Gerenciamento de bancos de dados</span>
-        </div>
-        <a href="{{ route('webapps.show', $webapp) }}" class="btn btn-outline-secondary">Voltar para o app</a>
-    </div>
+<x-page-header icon="fas fa-database" title="Bancos de dados" :subtitle="$webapp->dominio">
+    <a href="{{ route('webapps.show', $webapp) }}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left mr-1"></i> Voltar para o app</a>
+</x-page-header>
 
-    <div class="card-body">
-        <h5>Novo banco de dados</h5>
+<x-section-card class="mb-4" icon="fas fa-plus" color="success" heading="Novo banco de dados">
 
         @if (empty($drivers))
             <div class="alert alert-warning">
@@ -39,7 +33,7 @@
                         </select>
                     </div>
                     <div class="form-group col-auto">
-                        <button class="btn btn-success" type="submit">Criar banco</button>
+                        <button class="btn btn-outline-success" type="submit">Criar banco</button>
                     </div>
                 </div>
                 <small class="form-text text-muted mt-n2">
@@ -48,14 +42,15 @@
                 </small>
             </form>
         @endif
+</x-section-card>
 
-        <hr class="my-4">
-
-        <h5>Bancos da aplicação <span class="badge badge-secondary">{{ $webapp->appDatabases->count() }}</span></h5>
-
+<x-section-card icon="fas fa-database" color="primary" heading="Bancos da aplicação">
+    <x-slot:badge>
+        <span class="badge badge-pill badge-primary">{{ $webapp->appDatabases->count() }}</span>
+    </x-slot:badge>
         <div class="table-responsive">
-            <table class="table table-striped table-hover mb-0">
-                <thead class="thead-light">
+            <table class="table table-hover table-card">
+                <thead>
                     <tr>
                         <th>Nome</th>
                         <th>Tipo</th>
@@ -67,22 +62,21 @@
                 <tbody>
                     @forelse ($webapp->appDatabases as $database)
                         <tr>
-                            <td class="align-middle"><code>{{ $database->name }}</code></td>
-                            <td class="align-middle">{{ $database->driverLabel() }}</td>
-                            <td class="align-middle">{{ $database->host() }}:{{ $database->port() }}</td>
-                            <td class="align-middle">{{ $database->created_at?->format('d/m/Y H:i') }}</td>
+                            <td><code>{{ $database->name }}</code></td>
+                            <td><span class="badge badge-light border">{{ $database->driverLabel() }}</span></td>
+                            <td class="secret">{{ $database->host() }}:{{ $database->port() }}</td>
+                            <td>{{ $database->created_at?->format('d/m/Y H:i') }}</td>
                             <td class="text-right">
-                                <a class="btn btn-sm btn-primary" href="{{ route('appdatabases.show', $database) }}">Ver acesso</a>
+                                <a class="btn btn-sm btn-outline-primary" href="{{ route('appdatabases.show', $database) }}"><i class="fas fa-key mr-1"></i> Ver acesso</a>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="text-center text-muted py-4">Nenhum banco criado para esta aplicação.</td>
+                            <td colspan="5" class="empty-state"><i class="fas fa-database"></i>Nenhum banco criado para esta aplicação.</td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
         </div>
-    </div>
-</div>
+</x-section-card>
 @endsection

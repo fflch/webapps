@@ -15,13 +15,15 @@ class DockerImageController extends Controller
         Gate::authorize('admin');
 
         return view('dockerimages.index', [
-            'docker_images' => DockerImage::all()
+            'docker_images' => DockerImage::withCount('imageVariables', 'apps')->orderBy('name')->get(),
         ]);
     }
 
     public function show(DockerImage $dockerimage)
     {
         Gate::authorize('admin');
+
+        $dockerimage->load('imageVariables', 'apps');
 
         return view('dockerimages.show', [
             'docker_image' => $dockerimage
